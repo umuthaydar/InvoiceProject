@@ -1,0 +1,107 @@
+<div class="no-print action-bar">
+  <div class="container d-flex justify-content-between align-items-center py-2">
+    <a routerLink="/invoices" class="btn btn-light border btn-sm d-flex align-items-center gap-2">
+      <i class="bi bi-arrow-left"></i> Listeye Dön
+    </a>
+    <button class="btn btn-primary btn-sm px-4 shadow-sm" (click)="downloadPDF()" [disabled]="isLoading()">
+      <i class="bi bi-file-earmark-pdf-fill me-2"></i> PDF Olarak İndir
+    </button>
+  </div>
+</div>
+
+@if (invoice(); as inv) {
+  <div class="preview-container">
+    <div #invoiceContent class="a4-page shadow-lg">
+      
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="brand">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h6 class="fw-bold mb-0 text-dark">HInvoice</h6>
+          </div>
+          <div class="company-details text-muted" style="font-size: 6.5pt; line-height: 1.2;">
+            <p class="mb-0 fw-bold text-dark">HInvoice A.Ş.</p>
+            <p class="mb-0">Ankara</p>
+            <p class="mb-0">Türkiye</p>
+          </div>
+        </div>
+
+        <div class="text-end">
+          <h4 class="fw-black text-primary opacity-25 mb-1" style="letter-spacing: 2px; font-size: 1.2rem;">FATURA</h4>
+          <div style="font-size: 7.5pt;">
+            <span class="text-muted">Fatura No:</span> <span class="fw-bold">{{ inv.invoiceNumber }}</span><br>
+            <span class="text-muted">Tarih:</span> <span class="fw-bold">{{ inv.invoiceDate | date:'dd.MM.yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-6">
+          <div class="p-2 px-3 rounded-3 bg-light border-0">
+            <h6 class="text-primary fw-bold mb-1" style="font-size: 6.5pt; text-transform: uppercase;">Müşteri / Alıcı</h6>
+            <p class="fw-bold text-dark mb-0" style="font-size: 8pt;">{{ inv.customerTitle }}</p>
+            <div class="text-secondary" style="font-size: 7pt; line-height: 1.3;">
+              {{ inv.customerAddress || 'Adres bilgisi yok' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="items-wrapper mb-3">
+        <table class="table custom-print-table">
+          <thead>
+            <tr>
+              <th class="text-center" style="width: 5%">#</th>
+              <th style="width: 55%">Açıklama</th>
+              <th class="text-end" style="width: 10%">Miktar</th>
+              <th class="text-end" style="width: 15%">Birim Fiyat</th>
+              <th class="text-end" style="width: 15%">Toplam</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of inv.invoiceLines; track line.id; let i = $index) {
+              <tr>
+                <td class="text-center text-muted">{{ i + 1 }}</td>
+                <td>
+                  <div class="fw-bold text-dark" style="font-size: 7.5pt;">{{ line.itemName }}</div>
+                  @if (line.description) { <div class="text-muted" style="font-size: 6pt;">{{ line.description }}</div> }
+                </td>
+                <td class="text-end">{{ line.quantity | number:'1.0-2' }} <small class="text-muted">{{ line.unitTypeName }}</small></td>
+                <td class="text-end">{{ line.unitPrice | number:'1.2-2' }} {{ line.currencyCode }}</td>
+                <td class="text-end fw-bold text-dark">{{ (line.quantity * line.unitPrice) | number:'1.2-2' }} {{ line.currencyCode }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row justify-content-end">
+        <div class="col-5">
+          <div class="summary-card p-2 px-3 rounded-2 shadow-sm">
+            <div class="d-flex justify-content-between mb-1" style="font-size: 7.5pt;">
+              <span class="text-muted">Ara Toplam</span>
+              <span class="fw-medium text-dark">{{ subtotal() | number:'1.2-2' }} {{ currencyCode() }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1 pb-1 border-bottom" style="font-size: 7.5pt;">
+              <span class="text-muted">KDV (%{{ VAT_RATE }})</span>
+              <span class="text-danger fw-medium">+ {{ vat() | number:'1.2-2' }} {{ currencyCode() }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-1">
+              <span class="fw-bold text-dark" style="font-size: 8pt;">GENEL TOPLAM</span>
+              <span class="fw-black text-primary" style="font-size: 10pt;">
+                {{ grandTotal() | number:'1.2-2' }} <small style="font-size: 7.5pt;">{{ currencyCode() }}</small>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="position-absolute bottom-0 start-0 end-0 px-4 pb-3">
+        <div class="pt-2 border-top d-flex justify-content-between align-items-center text-muted" style="font-size: 6.5pt;">
+          <span>**HInvoice** dijital fatura sistemiyle oluşturulmuştur.</span>
+          <span>Sayfa 1 / 1</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

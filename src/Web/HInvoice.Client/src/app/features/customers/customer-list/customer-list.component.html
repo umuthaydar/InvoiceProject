@@ -1,0 +1,76 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.1rem;">Müşteriler</h5>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0" style="font-size: 0.7rem;">
+        <li class="breadcrumb-item"><a routerLink="/" class="text-decoration-none text-muted">Genel</a></li>
+        <li class="breadcrumb-item active text-secondary">Müşteriler</li>
+      </ol>
+    </nav>
+  </div>
+
+  <a *hasPermission="'customers.create'" routerLink="create"
+    class="btn h-btn btn-sm d-flex align-items-center gap-2 shadow-sm py-1.5 px-3">
+    <i class="bi bi-plus-lg"></i>
+    <span>Yeni Müşteri</span>
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body p-2 px-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-md-5 col-lg-3">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light border-end-0">
+            <i class="bi bi-search text-muted" style="font-size: 0.75rem;"></i>
+          </span>
+          <input #searchInput type="text" class="form-control bg-light border-start-0 ps-0" style="font-size: 0.8rem;"
+            placeholder="Müşteri ara..." [value]="search()" (input)="onInputChange(searchInput.value)" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-table [columns]="columns" [rows]="items()" [isLoading]="isLoading()" [totalPages]="totalPages()"
+  [totalCount]="totalCount()" [currentPage]="pageNumber()" [hasPrevPage]="hasPrev()" [hasNextPage]="hasNext()"
+  [totalLabel]="'müşteri'" (pageChange)="goToPage($event)" style="font-size: 0.85rem;">
+
+  <ng-template appTableCell="title" let-row>
+    <div class="d-flex flex-column">
+      <span class="fw-bold text-primary" style="font-size: 0.85rem;">{{ row.title }}</span>
+      <small class="text-muted" style="font-size: 0.7rem;">VN: {{ row.taxNumber || '—' }}</small>
+    </div>
+  </ng-template>
+
+  <ng-template appTableCell="email" let-row>
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-envelope text-muted" style="font-size: 0.75rem;"></i>
+      <span class="text-secondary" style="font-size: 0.8rem;">{{ row.email }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template appTableCell="createdAt" let-row>
+    <div class="d-flex flex-column lh-1">
+      <span class="text-dark" style="font-size: 0.75rem;">{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      <small class="text-muted mt-1" style="font-size: 0.65rem;">{{ row.createdByName }}</small>
+    </div>
+  </ng-template>
+
+  <ng-template appTableCell="actions" let-row>
+    <div class="d-flex justify-content-end gap-1">
+
+      <a *hasPermission="'customers.update'" [routerLink]="['edit', row.id]" class="btn btn-xs btn-light border p-1"
+        style="width: 28px; height: 28px;" title="Düzenle">
+        <i class="bi bi-pencil text-primary" style="font-size: 0.8rem;"></i>
+      </a>
+
+      <button *hasPermission="'customers.delete'" class="btn btn-xs btn-light border p-1"
+        style="width: 28px; height: 28px;" (click)="onDelete(row)" title="Sil">
+        <i class="bi bi-trash text-danger" style="font-size: 0.8rem;"></i>
+      </button>
+
+    </div>
+  </ng-template>
+
+</app-table>

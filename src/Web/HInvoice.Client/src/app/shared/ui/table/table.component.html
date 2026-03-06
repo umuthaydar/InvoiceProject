@@ -1,0 +1,85 @@
+@if (error) {
+<div class="alert alert-danger alert-dismissible mb-3">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+</div>
+}
+
+@if (isLoading) {
+<div class="d-flex justify-content-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Yükleniyor…</span>
+  </div>
+</div>
+} @else {
+<div class="card shadow-sm border-0 rounded-3">
+  <div class="card-body p-0">
+
+    @if (rows.length === 0) {
+    <div class="text-center py-5 text-muted">
+      <i class="bi {{ emptyIcon }} fs-2 d-block mb-2"></i>
+      {{ emptyMessage }}
+    </div>
+    } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+
+        <thead class="custom-table-header">
+          <tr>
+            @for (col of columns; track col.key) {
+            <th [class]="headerClass(col)">
+              {{ col.label }}
+            </th>
+            }
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of rows; track $index) {
+          <tr>
+            @for (col of columns; track col.key) {
+            <td [class]="cellClass(col)">
+              @if (templateMap.has(col.key)) {
+              <ng-container *ngTemplateOutlet="templateMap.get(col.key)!; context: { $implicit: row }"></ng-container>
+              } @else {
+              {{ getCellValue(row, col.key) }}
+              }
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+
+      </table>
+    </div>
+    }
+
+  </div>
+</div>
+
+@if (totalPages > 0) {
+<div class="d-flex justify-content-between align-items-center mt-3">
+  @if (totalCount !== null) {
+  <p class="text-muted small mb-0">Toplam {{ totalCount }} {{ totalLabel }}</p>
+  } @else {
+  <span></span>
+  }
+  <nav aria-label="Sayfalama">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="!hasPrevPage">
+        <button class="page-link" (click)="prev()" [attr.aria-disabled]="!hasPrevPage">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+      </li>
+      <li class="page-item disabled">
+        <span class="page-link">{{ currentPage }} / {{ totalPages }}</span>
+      </li>
+      <li class="page-item" [class.disabled]="!hasNextPage">
+        <button class="page-link" (click)="next()" [attr.aria-disabled]="!hasNextPage">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>
+}
+}

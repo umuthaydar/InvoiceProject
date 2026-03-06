@@ -1,0 +1,31 @@
+# Git
+.git
+.gitignore
+
+# Build
+bin
+obj
+TestResults
+
+# IDE
+.vs
+.vscode
+.idea
+*.user
+*.suo
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Angular
+node_modules
+dist
+coverage
+src/Web/
+
+# Docker
+docker-compose*

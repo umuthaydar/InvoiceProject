@@ -1,0 +1,56 @@
+<div class="card shadow border-0 rounded-4">
+  <div class="card-body p-4 p-md-5">
+
+    <div class="text-center mb-4">
+      <h2 class="h4 fw-bold text-dark mt-2">Hoş Geldiniz</h2>
+      <p class="text-muted small">H Fatura Girişi</p>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-danger py-2 small">{{ error() }}</div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" autocomplete="off">
+        
+        <div class="form-floating mb-3">
+          <input formControlName="login" type="text" class="form-control" id="fLogin"
+            placeholder="Kullanıcı Adı"
+            [class.is-invalid]="f.login.invalid && f.login.touched" />
+          <label for="fLogin">Kullanıcı Adı veya E-Posta</label>
+          @if (f.login.errors?.['required'] && f.login.touched) {
+            <div class="invalid-feedback">Bu alan zorunludur.</div>
+          }
+        </div>
+
+        <div class="form-floating mb-4 position-relative">
+          <input 
+            formControlName="password" 
+            [type]="showPassword() ? 'text' : 'password'" 
+            class="form-control" id="fPass"
+            placeholder="Şifre"
+            [class.is-invalid]="f.password.invalid && f.password.touched" />
+          <label for="fPass">Şifre</label>
+          
+          <button 
+            type="button" 
+            (click)="togglePassword()"
+            class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none pe-3 z-3">
+            <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+          </button>
+
+          @if (f.password.errors?.['required'] && f.password.touched) {
+            <div class="invalid-feedback">Şifre zorunludur.</div>
+          }
+        </div>
+
+        <button class="btn btn-primary w-100 py-3 fw-bold shadow-sm rounded-3 d-flex align-items-center justify-content-center gap-2" 
+                type="submit" 
+                [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <span class="spinner-border spinner-border-sm"></span>
+          }
+          <span>Giriş Yap</span>
+        </button>
+      </form>
+  </div>
+</div>

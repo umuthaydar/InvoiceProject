@@ -1,0 +1,89 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.1rem;">Kullanıcı Yönetimi</h5>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0" style="font-size: 0.7rem;">
+        <li class="breadcrumb-item"><a routerLink="/" class="text-decoration-none text-muted">Genel</a></li>
+        <li class="breadcrumb-item active text-secondary">Kullanıcılar</li>
+      </ol>
+    </nav>
+  </div>
+  <button *hasPermission="'users.create'" class="btn h-btn btn-sm d-flex align-items-center gap-2 shadow-sm py-1.5 px-3" (click)="openCreateModal()">
+    <i class="bi bi-plus-lg"></i>
+    <span class="fw-semibold">Yeni Kullanıcı</span>
+  </button>
+</div>
+
+<app-table
+  [columns]="columns"
+  [rows]="items()"
+  [isLoading]="isLoading()"
+  [totalPages]="totalPages()"
+  [currentPage]="currentPage()"
+  [hasPrevPage]="currentPage() > 1"
+  [hasNextPage]="currentPage() < totalPages()"
+  [totalLabel]="'kullanıcı'"
+  (pageChange)="currentPage.set($event)"
+  style="font-size: 0.875rem;"
+>
+  <ng-template appTableCell="fullName" let-row>
+    <div class="d-flex align-items-center">
+      <div class="p-1.5 bg-primary bg-opacity-10 rounded-circle me-2 d-none d-sm-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+        <i class="bi bi-person text-primary" style="font-size: 0.9rem;"></i>
+      </div>
+      <a [routerLink]="[row.userId]" class="fw-bold text-primary text-decoration-none">{{ row.fullName }}</a>
+    </div>
+  </ng-template>
+
+  <ng-template appTableCell="email" let-row>
+    <span class="text-secondary">{{ row.email }}</span>
+  </ng-template>
+
+  <ng-template appTableCell="status" let-row>
+    @if (row.isActive) {
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-3 rounded-pill" style="font-size: 0.7rem;">Aktif</span>
+    } @else {
+      <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 rounded-pill" style="font-size: 0.7rem;">Pasif</span>
+    }
+  </ng-template>
+
+  <ng-template appTableCell="actions" let-row>
+  <div class="d-flex justify-content-end gap-1">
+    <a [routerLink]="[row.userId]" class="btn btn-sm btn-light border p-1" style="width: 30px; height: 30px;" title="Detay">
+      <i class="bi bi-eye text-info"></i>
+    </a>
+    
+    @if (!row.systemGenerated) {
+      <button *hasPermission="'users.update'" class="btn btn-sm btn-light border p-1" style="width: 30px; height: 30px;" (click)="openEditModal(row)" title="Düzenle">
+        <i class="bi bi-pencil text-primary"></i>
+      </button>
+
+      <button *hasPermission="'users.update'" class="btn btn-sm btn-light border p-1" style="width: 30px; height: 30px;"
+        (click)="toggleStatus(row)"
+        [disabled]="togglingId() === row.userId"
+        [title]="row.isActive ? 'Pasif Yap' : 'Aktif Yap'">
+        @if (togglingId() === row.userId) {
+          <span class="spinner-border spinner-border-sm text-secondary"></span>
+        } @else {
+          <i class="bi" [ngClass]="row.isActive ? 'bi-person-x text-danger' : 'bi-person-check text-success'"></i>
+        }
+      </button>
+
+      } @else {
+      <div class="btn btn-sm btn-light border p-1 disabled opacity-50" 
+           style="width: 30px; height: 30px; cursor: not-allowed;" 
+           title="Sistem Kaydı: Değiştirilemez veya Silinemez">
+        <i class="bi bi-lock-fill text-muted"></i>
+      </div>
+    }
+  </div>
+</ng-template>
+</app-table>
+
+@if (isModalOpen()) {
+  <app-user-form 
+    [editUser]="selectedUserForEdit()" 
+    (saved)="onUserSaved()" 
+    (canceled)="closeModal()">
+  </app-user-form>
+}

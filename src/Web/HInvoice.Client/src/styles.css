@@ -1,0 +1,29 @@
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+.btn.h-btn {
+    font-size: 0.8rem !important;
+    background-color: #4678c0 !important;
+    border-color: #4678c0 !important;
+    color: white !important;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn.h-btn:hover, 
+.btn.h-btn:focus,
+.btn.h-btn:active {
+    background-color: #3a67a0 !important;
+    border-color: #3a67a0 !important;
+    color: white !important;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.btn-xs {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-xs i {
+    font-size: 0.85rem;
+    display: flex;
+}

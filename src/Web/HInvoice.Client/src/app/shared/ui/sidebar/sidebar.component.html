@@ -1,0 +1,57 @@
+<aside class="fixed-top bg-white border-end shadow-sm d-flex flex-column"
+    [style.width]="layoutService.isSidebarOpen() ? '240px' : '64px'" 
+    [style.transition]="'all 0.3s ease-in-out'"
+    [style.height]="'calc(100vh - 3rem)'" 
+    [style.top]="'3rem'"
+    [style.left]="layoutService.isSidebarOpen() ? '0' : (isMobile() ? '-64px' : '0')" 
+    [class.z-3]="true">
+
+    <nav class="flex-grow-1 overflow-auto py-3 px-2 custom-scrollbar">
+        @for (item of filteredMenuItems(); track item.label) {
+
+            @if (item.separator) {
+                @if (layoutService.isSidebarOpen()) {
+                    <div class="mt-4 mb-2 px-3 fw-bold text-uppercase text-primary opacity-50" style="font-size: 0.6rem; letter-spacing: 1px;">
+                        {{ item.label }}
+                    </div>
+                } @else {
+                    <hr class="my-3 mx-2 opacity-10">
+                }
+            } @else {
+                <div class="mb-1">
+                    <a [routerLink]="item.items ? null : item.routerLink" 
+                       (click)="item.items ? toggleMenuItem(item) : null"
+                       [routerLinkActive]="item.items ? '' : 'active-link'"
+                       class="nav-link d-flex align-items-center gap-2 p-2 rounded text-secondary text-decoration-none transition-all cursor-pointer">
+                        <span class="d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
+                            <i [class]="item.icon" class="menu-icon"></i>
+                        </span>
+                        <span class="text-nowrap small fw-medium flex-grow-1" [class.d-none]="!layoutService.isSidebarOpen()">
+                            {{ item.label }}
+                        </span>
+                        @if (item.items && layoutService.isSidebarOpen()) {
+                            <i class="bi bi-chevron-down submenu-arrow" [style.transform]="item.expanded ? 'rotate(180deg)' : 'rotate(0)'"></i>
+                        }
+                    </a>
+
+                    @if (item.items && item.expanded && layoutService.isSidebarOpen()) {
+                        <div class="ms-3 ps-3 border-start border-light-subtle mt-1 mb-2">
+                            @for (child of item.items; track child.label) {
+                                <a [routerLink]="child.routerLink" 
+                                   routerLinkActive="text-primary fw-bold"
+                                   class="d-flex align-items-center gap-3 py-2 px-2 rounded text-secondary text-decoration-none transition-all hover-light">
+                                    <span class="d-flex align-items-center justify-content-center" style="width: 20px; height: 20px; flex-shrink: 0;">
+                                        <i [class]="child.icon" class="submenu-icon"></i>
+                                    </span>
+                                    <span class="text-nowrap" style="font-size: 0.85rem; letter-spacing: 0.2px;">
+                                        {{ child.label }}
+                                    </span>
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </nav>
+</aside>

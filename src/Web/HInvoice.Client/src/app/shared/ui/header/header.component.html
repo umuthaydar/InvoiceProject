@@ -1,0 +1,59 @@
+<nav class="navbar fixed-top shadow-sm px-3"
+  style="height: 3rem; background: linear-gradient(to bottom, #4a7ec7, #3662a6); border-bottom: 1px solid #2b508a; z-index: 1050; padding: 0;">
+
+  <div class="container-fluid d-flex align-items-center justify-content-between h-100">
+
+    <div class="d-flex align-items-center gap-2 h-100">
+      <button (click)="layoutService.toggleSidebar()"
+        class="btn btn-link text-white p-0 d-flex align-items-center justify-content-center rounded-circle hover-overlay"
+        style="width: 38px; height: 38px; text-decoration: none;">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+
+      <a routerLink="/" class="d-none d-md-flex align-items-center gap-2 text-decoration-none ms-2">
+        <div
+          class="rounded bg-white bg-opacity-10 border border-white border-opacity-25 d-flex align-items-center justify-content-center fw-bold text-white"
+          style="width: 28px; height: 28px; font-size: 0.9rem;">
+          H
+        </div>
+        <span class="text-white fw-bold tracking-tight lh-1"> <span class="fw-light opacity-75">Invoice</span></span>
+      </a>
+    </div>
+
+    <div class="d-flex align-items-center h-100">
+      <div class="dropdown d-flex align-items-center h-100">
+        <button
+          class="btn btn-link text-white d-flex align-items-center gap-2 p-1 rounded-pill text-decoration-none hover-overlay border-0"
+          type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <div class="d-none d-md-flex flex-column align-items-end justify-content-center me-1">
+            <span class="small fw-semibold lh-1" style="font-size: 0.85rem;">{{ user()?.fullName }}</span>
+            <span class="text-white-50 lh-1 mt-1" style="font-size: 0.65rem;">{{ user()?.roles ?? '' }}</span>
+          </div>
+
+          <div
+            class="bg-white text-primary fw-bold rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+            style="width: 30px; height: 30px; font-size: 0.8rem; flex-shrink: 0;">
+            {{ userInitials() }}
+          </div>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1 rounded-3">
+          <li *hasPermission="'users.create'">
+            <a class="dropdown-item d-flex align-items-center py-2" [routerLink]="['/users', user()?.id]">
+              <i class="pi pi-user me-2" style="font-size: 0.9rem;"></i> Profil
+            </a>
+          </li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li>
+            <button class="dropdown-item d-flex align-items-center py-2 text-danger" (click)="onLogout()">
+              <i class="pi pi-power-off me-2" style="font-size: 0.9rem;"></i> Çıkış Yap
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</nav>

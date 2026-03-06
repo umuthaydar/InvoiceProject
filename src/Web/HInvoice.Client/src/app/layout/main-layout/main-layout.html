@@ -1,0 +1,21 @@
+<div class="min-vh-100 d-flex flex-column bg-light">
+  
+  <h-header></h-header>
+
+  <div class="d-flex flex-grow-1" style="padding-top: 3rem;">
+    
+    <h-sidebar [menuItems]="menuItems"></h-sidebar>
+
+    <main class="flex-grow-1 d-flex flex-column transition-all" 
+          [style.margin-left]="isMobile() ? '0' : (layoutService.isSidebarOpen() ? '240px' : '64px')"
+          style="transition: margin 0.3s ease-in-out; min-width: 0;">
+
+      <div class="container-fluid p-4 flex-grow-1">
+        <router-outlet></router-outlet>
+      </div>
+
+      <h-footer [version]="appVersion"></h-footer>
+    </main>
+
+  </div>
+</div>

@@ -1,0 +1,158 @@
+<div class="container-fluid p-4" style="font-size: 0.875rem;">
+  
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h5 class="fw-bold mb-0 text-dark">Fatura Bilgileri</h5>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0" style="font-size: 0.7rem;">
+          <li class="breadcrumb-item"><a routerLink="/invoices" class="text-decoration-none text-muted">Faturalar</a></li>
+          <li class="breadcrumb-item active text-secondary">
+            {{ invoice()?.invoiceNumber || 'Yükleniyor...' }}
+          </li>
+        </ol>
+      </nav>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/invoices" class="btn btn-white border shadow-sm btn-sm px-3 py-1.5">
+        <i class="bi bi-arrow-left me-1"></i> Geri Dön
+      </a>
+      <button *hasPermission="'invoices.read'" 
+              class="btn btn-primary btn-sm px-3 shadow-sm d-flex align-items-center gap-2" 
+              (click)="openPrint()">
+        <i class="bi bi-printer"></i> Yazdır / PDF
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="d-flex justify-content-center py-5">
+      <div class="spinner-border text-primary spinner-border-sm"></div>
+    </div>
+  } @else if (invoice(); as inv) {
+    <div class="row g-4">
+      
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3">
+              <div class="bg-primary bg-opacity-10 p-3 rounded-4 text-primary">
+                <i class="bi bi-building-fill fs-4"></i>
+              </div>
+              <div>
+                <label class="text-muted extra-small d-block mb-1 fw-bold text-uppercase">Müşteri / Alıcı</label>
+                <h6 class="fw-bold text-dark mb-0 fs-5">{{ inv.customerTitle }}</h6>
+                <small class="text-muted">VKN/TCKN: {{ inv.customerTax|| 'Belirtilmemiş' }}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="px-4 py-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-dark"><i class="bi bi-list-task me-2 text-primary"></i>Hizmet ve Ürünler</span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3">{{ inv.invoiceLines.length }} Kalem</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+              <thead class="bg-light">
+                <tr class="text-muted extra-small text-uppercase fw-bold" style="letter-spacing: 0.5px;">
+                  <th class="ps-4 py-3">#</th>
+                  <th class="py-3">Açıklama</th>
+                  <th class="py-3 text-end">Miktar</th>
+                  <th class="py-3 text-end">Birim Fiyat</th>
+                  <th class="py-3 text-end pe-4">Toplam</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of inv.invoiceLines; track line.id; let i = $index) {
+                  <tr>
+                    <td class="ps-4 text-muted">{{ i + 1 }}</td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ line.itemName }}</div>
+                      @if (line.description) { <div class="text-muted extra-small">{{ line.description }}</div> }
+                    </td>
+                    <td class="text-end">
+                      <span class="fw-medium text-dark">{{ line.quantity | number:'1.0-2' }}</span>
+                      <small class="text-muted ms-1">{{ line.unitTypeName || 'Adet' }}</small>
+                    </td>
+                    <td class="text-end text-dark">
+                      {{ line.unitPrice | number:'1.2-2' }} <small class="text-muted">{{ line.currencyCode }}</small>
+                    </td>
+                    <td class="text-end pe-4 fw-bold text-primary">
+                      {{ (line.quantity * line.unitPrice) | number:'1.2-2' }} <small>{{ line.currencyCode }}</small>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+          <div class="card-body p-4 pb-2">
+            <div class="mb-4">
+              <label class="text-muted extra-small d-block mb-1 fw-bold text-uppercase">Fatura Numarası</label>
+              <div class="h5 fw-bold text-primary mb-0">{{ inv.invoiceNumber }}</div>
+            </div>
+            <div class="mb-3">
+              <label class="text-muted extra-small d-block mb-1 fw-bold text-uppercase">Fatura Tarihi</label>
+              <div class="text-dark fw-medium">{{ inv.invoiceDate | date:'dd MMMM yyyy' }}</div>
+            </div>
+          </div>
+          
+          <div class="bg-light bg-opacity-50 p-4 border-top">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-secondary small">Ara Toplam</span>
+              <span class="fw-medium text-dark">{{ subtotal() | number:'1.2-2' }} {{ inv.invoiceLines[0]?.currencyCode }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+              <span class="text-secondary small">Vergi (KDV %{{ VAT_RATE }})</span>
+              <span class="fw-medium text-danger">+ {{ vat() | number:'1.2-2' }} {{ inv.invoiceLines[0]?.currencyCode }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-bold text-dark fs-6">Genel Toplam</span>
+              <span class="fw-bold fs-4 text-primary">
+                {{ grandTotal() | number:'1.2-2' }} 
+                <small class="fs-6 fw-normal">{{ inv.invoiceLines[0]?.currencyCode }}</small>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <a *hasPermission="'invoices.update'" 
+             [routerLink]="['/invoices/edit', invoiceId]" 
+             class="btn btn-white border fw-bold text-dark py-2 shadow-sm rounded-3">
+            <i class="bi bi-pencil-square me-2 text-primary"></i> Faturayı Düzenle
+          </a>
+          <button *hasPermission="'invoices.delete'" 
+                  class="btn btn-link text-danger text-decoration-none small mt-2" 
+                  (click)="deleteInvoice()">
+            <i class="bi bi-trash3 me-1"></i> Bu faturayı tamamen sil
+          </button>
+        </div>
+
+        <div class="mt-4 p-3 bg-white rounded-4 border border-light-subtle shadow-sm">
+          <label class="text-muted extra-small d-block mb-2 fw-bold text-uppercase">Sistem İzleri</label>
+          <div class="d-flex flex-column gap-2 small">
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Kayıt Yapan:</span>
+              <span class="text-dark fw-medium">{{ inv.createdByName || 'Sistem' }}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Kayıt Tarihi:</span>
+              <span class="text-dark fw-medium">{{ inv.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+</div>
+
+<style>
+  .extra-small { font-size: 0.7rem; }
+</style>

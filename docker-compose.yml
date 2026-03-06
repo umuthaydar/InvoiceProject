@@ -1,0 +1,73 @@
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: hinvoice_sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD}"
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - hinvoice_net
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"${SA_PASSWORD}\" -Q 'SELECT 1' -No -b"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Api/WebApi/HInvoice.API/Dockerfile
+    container_name: hinvoice_api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:5001
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=HInvoiceDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True;"
+      JwtSettings__Key: "${JWT_KEY}"
+      JwtSettings__Issuer: "${JWT_ISSUER}"
+      JwtSettings__Audience: "${JWT_AUDIENCE}"
+      JwtSettings__AccessTokenExpirationInMinutes: "15"
+      JwtSettings__RefreshTokenExpirationInDays: "7"
+      Cors__AllowedOrigins__0: "${ALLOWED_ORIGIN}"
+    ports:
+      - "5001:5001"
+    networks:
+      - hinvoice_net
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "cat /proc/net/tcp | grep 1389 > /dev/tcp/localhost/5001 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  client:
+    build:
+      context: src/Web/HInvoice.Client
+      dockerfile: Dockerfile
+    container_name: hinvoice_client
+    ports:
+      - "4200:80"
+    networks:
+      - hinvoice_net
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+
+networks:
+  hinvoice_net:
+    driver: bridge

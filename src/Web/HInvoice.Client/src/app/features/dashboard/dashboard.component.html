@@ -1,0 +1,132 @@
+<div class="container-fluid p-4" style="font-size: 0.875rem;">
+  
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <h4 class="fw-bold mb-1 text-dark" style="letter-spacing: -1px;">
+        Hoş Geldin, {{ user()?.fullName }}! 👋
+      </h4>
+      <p class="text-muted small mb-0">İşletmenizin bugünkü finansal özeti ve son aktiviteler.</p>
+    </div>
+    <button class="btn btn-white border shadow-sm btn-sm px-3" (click)="refreshDashboard()" [disabled]="isLoading()">
+      <i class="bi bi-arrow-clockwise me-1" [class.spin]="isLoading()"></i> Yenile
+    </button>
+  </div>
+
+  @if (isLoading() && !stats()) {
+    <div class="d-flex justify-content-center py-5">
+      <div class="spinner-border text-primary spinner-border-sm"></div>
+    </div>
+  } @else if (stats(); as data) {
+
+    <div class="row g-4">
+      <div class="col-lg-8 col-xl-9">
+        
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white stat-card">
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-box-sm bg-primary bg-opacity-10 text-primary"><i class="bi bi-receipt"></i></div>
+                <div class="flex-grow-1">
+                  <h6 class="text-muted extra-small mb-1 fw-bold text-uppercase">Toplam Fatura</h6>
+                  <h4 class="fw-bold mb-0 text-dark">{{ data.totalInvoices }}</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white stat-card">
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-box-sm bg-warning bg-opacity-10 text-warning"><i class="bi bi-people-fill"></i></div>
+                <div class="flex-grow-1">
+                  <h6 class="text-muted extra-small mb-1 fw-bold text-uppercase">Toplam Müşteri</h6>
+                  <h4 class="fw-bold mb-0 text-dark">{{ data.totalCustomers }}</h4>
+                </div>
+                <a *hasPermission="'customers.read'" routerLink="/customers" class="btn btn-light btn-xs border rounded-pill text-primary">Yönet</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3 small text-uppercase" style="letter-spacing: 1px;">Ciro Dağılımı</h6>
+        <div class="row g-3 mb-4">
+          @for (rev of data.revenues; track rev.currencyCode) {
+            <div class="col-md-4">
+              <div class="card h-100 border-0 shadow-sm rounded-4 p-3 border-start border-4"
+                   [ngClass]="'border-' + getCurrencyClass(rev.currencyCode).split(' ')[1].split('-')[1]">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge rounded-pill fw-bold extra-small" [ngClass]="getCurrencyClass(rev.currencyCode) + ' bg-opacity-10'">
+                    {{ rev.currencyCode }}
+                  </span>
+                  <span class="text-muted extra-small">{{ rev.symbol }}</span>
+                </div>
+                <h3 class="fw-bold mb-1 text-dark">{{ rev.totalAmount | number:'1.2-2' }}</h3>
+                <p class="text-muted extra-small mb-0">Toplam Net Hacim</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 text-dark">Son İşlemler</h6>
+            <a *hasPermission="'invoices.read'" routerLink="/invoices" class="btn btn-link btn-sm text-decoration-none p-0 fw-bold">Tümünü Gör</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem;">
+              <thead class="bg-light text-secondary">
+                <tr class="small text-uppercase">
+                  <th class="ps-4 py-3">No</th>
+                  <th>Müşteri</th>
+                  <th>Tarih</th>
+                  <th class="text-end pe-4">Tutar</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (inv of recentInvoices(); track inv.id) {
+                  <tr>
+                    <td class="ps-4 fw-bold text-primary">{{ inv.invoiceNumber }}</td>
+                    <td class="text-dark fw-medium">{{ inv.customerTitle }}</td>
+                    <td class="text-muted">{{ inv.invoiceDate | date:'dd.MM.yyyy' }}</td>
+                    <td class="text-end pe-4 fw-bold text-dark">
+                      {{ inv.totalAmount | number:'1.2-2' }} <small>{{ inv.currencyCode }}</small>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-xl-3">
+        <div *hasPermission="['invoices.create', 'customers.create']" class="card border-0 shadow-lg rounded-4 mb-4 action-card text-white">
+          <div class="card-body p-4 position-relative z-1">
+            <h6 class="fw-bold mb-4 d-flex align-items-center gap-2">
+              <i class="bi bi-lightning-charge-fill text-warning"></i> Hızlı Aksiyonlar
+            </h6>
+            <div class="d-grid gap-3">
+              <a *hasPermission="'invoices.create'" routerLink="/invoices/create" class="btn btn-white-glass d-flex align-items-center justify-content-center gap-2 py-2.5">
+                <i class="bi bi-plus-lg fs-5"></i> <span class="fw-bold">Yeni Fatura Oluştur</span>
+              </a>
+              <a *hasPermission="'customers.create'" routerLink="/customers/create" class="btn btn-outline-white-glass d-flex align-items-center justify-content-center gap-2 py-2.5">
+                <i class="bi bi-person-plus fs-5"></i> <span class="fw-bold">Müşteri Tanımla</span>
+              </a>
+            </div>
+          </div>
+          <i class="bi bi-receipt-cutoff position-absolute end-0 bottom-0 opacity-10" style="font-size: 8rem; margin: 0 -1rem -1rem 0;"></i>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar-box-sm bg-primary bg-opacity-10 text-primary"><i class="bi bi-person-check-fill fs-4"></i></div>
+            <div class="flex-grow-1 overflow-hidden">
+              <p class="mb-0 fw-bold text-dark lh-1 text-truncate">{{ user()?.fullName }}</p>
+              <span class="text-muted extra-small">{{ user()?.roles ?? '' }}</span>
+            </div>
+            <a [routerLink]="'/users/' + user()?.id" class="btn btn-light btn-sm border-0"><i class="bi bi-gear"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

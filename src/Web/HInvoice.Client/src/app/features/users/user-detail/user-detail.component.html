@@ -1,0 +1,71 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.1rem;">Kullanıcı Detayları</h5>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0" style="font-size: 0.7rem;">
+        <li class="breadcrumb-item"><a routerLink="/" class="text-decoration-none text-muted">Genel</a></li>
+        <li class="breadcrumb-item"><a routerLink="/users" class="text-decoration-none text-muted">Kullanıcılar</a></li>
+        <li class="breadcrumb-item active text-secondary">Profil</li>
+      </ol>
+    </nav>
+  </div>
+  <button class="btn btn-light border btn-sm d-flex align-items-center gap-2 px-3 py-1.5" style="font-size: 0.8rem;" (click)="goBack()">
+    <i class="bi bi-arrow-left"></i> Listeye Dön
+  </button>
+</div>
+
+@if (isLoading()) {
+  <div class="d-flex justify-content-center py-5">
+    <div class="spinner-border text-primary spinner-border-sm"></div>
+  </div>
+} @else if (user()) {
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+      <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4 shadow-sm" style="width: 56px; height: 56px;">
+            {{ user()!.fullName[0] }}
+          </div>
+          <div>
+            <h6 class="fw-bold text-dark mb-0 fs-5">{{ user()!.fullName }}</h6>
+            <span class="text-muted small">@{{ user()!.userName }}</span>
+          </div>
+        </div>
+
+        <span class="badge px-3 py-2 rounded-pill border fw-medium"
+              [ngClass]="user()!.isActive ? 'bg-success-subtle text-success border-success-subtle' : 'bg-danger-subtle text-danger border-danger-subtle'"
+              style="font-size: 0.75rem;">
+          <i class="bi me-1" [ngClass]="user()!.isActive ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+          {{ user()!.isActive ? 'Aktif Kullanıcı' : 'Pasif Kullanıcı' }}
+        </span>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3 border-start border-primary border-4">
+            <label class="text-muted d-block small mb-1 fw-semibold">E-posta Adresi</label>
+            <span class="text-dark fw-medium" style="font-size: 0.95rem;">{{ user()!.email }}</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3">
+            <label class="text-muted d-block small mb-1 fw-semibold">Sistem Yetkisi</label>
+            <span class="text-dark fw-medium" style="font-size: 0.95rem;">Standart Kullanıcı</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3">
+            <label class="text-muted d-block small mb-1 fw-semibold">Ad</label>
+            <span class="text-dark fw-medium" style="font-size: 0.95rem;">{{ user()!.firstName }}</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3">
+            <label class="text-muted d-block small mb-1 fw-semibold">Soyad</label>
+            <span class="text-dark fw-medium" style="font-size: 0.95rem;">{{ user()!.lastName }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
